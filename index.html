@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>艺中琴童星球</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  :root {
+    --lavender: #C9B8F5;
+    --lavender-light: #EDE8FD;
+    --pink: #F7C5D5;
+    --peach: #FFD9C0;
+    --mint: #B8EFD8;
+    --yellow: #FFF0B3;
+    --bg: #F7F4FF;
+    --text: #3D2D6B;
+    --sub: #8B7BAD;
+  }
+
+  body {
+    background: #E8E4F8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    padding: 24px 0 40px;
+  }
+
+  .phone {
+    width: 390px;
+    min-height: 844px;
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(100,60,180,0.22), 0 0 0 8px #fff;
+    position: relative;
+  }
+
+  .scroll-area { overflow-y: auto; height: 844px; padding-bottom: 72px; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 28px 20px 10px; }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-icon { font-size: 22px; animation: float 3s ease-in-out infinite; }
+  .logo-text { font-size: 17px; font-weight: 900; color: var(--text); }
+  .bell-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--lavender-light); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .bell-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+
+  .tabs { display: flex; gap: 8px; padding: 8px 20px 12px; overflow-x: auto; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 6px 16px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: 1.5px solid var(--lavender-light); background: #fff; color: var(--sub);
+  }
+  .tab.active { background: var(--lavender); color: var(--text); border-color: var(--lavender); box-shadow: 0 2px 10px rgba(180,160,230,.35); }
+
+  .user-card {
+    margin: 0 16px 20px;
+    background: linear-gradient(135deg, #C9B8F5 0%, #F7C5D5 55%, #FFD9C0 100%);
+    border-radius: 24px; padding: 18px;
+    box-shadow: 0 8px 32px rgba(201,184,245,.4);
+    position: relative; overflow: hidden;
+  }
+  .user-card::before { content:''; position:absolute; top:-20px; right:-20px; width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,.2); }
+  .user-card::after  { content:''; position:absolute; bottom:-10px; left:-10px; width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.1); }
+  .user-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; position: relative; }
+  .avatar { width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .user-name { font-size: 14px; font-weight: 900; color: var(--text); }
+  .user-level { display:inline-block; margin-left:6px; font-size:11px; font-weight:600; padding:1px 8px; border-radius:10px; background:rgba(255,255,255,.5); color:var(--text); }
+  .xp-row { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .xp-bar { flex:1; height:7px; border-radius:4px; background:rgba(255,255,255,.35); }
+  .xp-fill { height:100%; border-radius:4px; background:rgba(255,255,255,.9); width:78%; }
+  .xp-text { font-size:11px; font-weight:600; color:var(--text); }
+  .streak { display:flex; flex-direction:column; align-items:center; }
+  .streak-icon { font-size:18px; animation:sparkle 2s ease-in-out infinite; }
+  .streak-num { font-size:11px; font-weight:900; color:var(--text); }
+  .upload-btn {
+    width:100%; padding:10px; border-radius:16px; border:none; cursor:pointer;
+    background:rgba(255,255,255,.5); font-size:13px; font-weight:700; color:var(--text); position:relative; z-index:1;
+  }
+  .upload-btn span { color:#7C4DFF; }
+
+  .video-card { margin:0 16px 16px; background:#fff; border-radius:24px; box-shadow:0 4px 24px rgba(180,160,230,.13); overflow:hidden; }
+  .card-header { display:flex; align-items:center; gap:10px; padding:14px 16px 8px; }
+  .card-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .card-name { font-size:13px; font-weight:700; color:var(--text); }
+  .card-meta { display:flex; align-items:center; gap:6px; margin-top:2px; }
+  .ins-tag { font-size:11px; font-weight:600; padding:1px 8px; border-radius:10px; color:var(--text); }
+  .card-time { font-size:11px; color:var(--sub); }
+  .card-thumb { margin:0 12px; border-radius:16px; overflow:hidden; position:relative; }
+  .thumb-img { width:100%; height:170px; display:flex; align-items:center; justify-content:center; font-size:64px; }
+  .thumb-overlay { position:absolute; inset:0; border-radius:16px; background:linear-gradient(to top,rgba(61,45,107,.45) 0%,transparent 50%); }
+  .thumb-play { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.3); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .thumb-title { position:absolute; bottom:10px; left:12px; color:#fff; font-size:11px; font-weight:600; padding:3px 10px; border-radius:12px; background:rgba(255,255,255,.2); }
+  .card-body { padding:12px 16px 14px; }
+  .ai-box { border-radius:16px; padding:10px 12px; margin-bottom:10px; background:var(--lavender-light); }
+  .ai-row { display:flex; align-items:center; gap:6px; margin-bottom:5px; }
+  .ai-label { font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--lavender); color:var(--text); }
+  .ai-score { font-size:16px; font-weight:900; }
+  .ai-badge { margin-left:auto; font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px; background:var(--yellow); color:#92670A; }
+  .ai-comment { font-size:12px; color:var(--sub); line-height:1.6; }
+  .card-actions { display:flex; align-items:center; gap:14px; }
+  .action-btn { display:flex; align-items:center; gap:5px; font-size:13px; color:var(--sub); background:none; border:none; cursor:pointer; }
+  .xp-badge { margin-left:auto; font-size:11px; font-weight:700; padding:4px 10px; border-radius:12px; background:var(--mint); color:#1A6B45; }
+
+  .bottom-nav {
+    position:absolute; bottom:0; left:0; right:0; height:68px;
+    display:flex; align-items:center; justify-content:space-around;
+    background:rgba(255,255,255,.85); border-top:1.5px solid var(--lavender-light);
+    box-shadow:0 -4px 24px rgba(201,184,245,.12);
+  }
+  .nav-item { display:flex; flex-direction:column; align-items:center; gap:2px; text-decoration:none; font-size:11px; color:#C0B5D4; }
+  .nav-item.active { color:var(--text); font-weight:700; }
+  .nav-icon { font-size:20px; }
+  .nav-upload { width:50px; height:50px; border-radius:50%; margin-top:-20px; background:linear-gradient(135deg,var(--lavender),var(--pink)); box-shadow:0 4px 16px rgba(201,184,245,.5); display:flex; align-items:center; justify-content:center; font-size:22px; }
+
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+  @keyframes sparkle { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="scroll-area">
+
+    <div class="header">
+      <div class="logo">
+        <span class="logo-icon">🎵</span>
+        <span class="logo-text">艺中琴童星球</span>
+      </div>
+      <button class="bell-btn">🔔<span class="bell-dot"></span></button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active">全部</div>
+      <div class="tab">钢琴</div>
+      <div class="tab">小提琴</div>
+      <div class="tab">吉他</div>
+    </div>
+
+    <div class="user-card">
+      <div class="user-row">
+        <div class="avatar">🎹</div>
+        <div style="flex:1">
+          <div><span class="user-name">小明</span><span class="user-level">🏆 进阶演奏家</span></div>
+          <div class="xp-row">
+            <div class="xp-bar"><div class="xp-fill"></div></div>
+            <span class="xp-text">780/1000 XP</span>
+          </div>
+        </div>
+        <div class="streak">
+          <span class="streak-icon">🔥</span>
+          <span class="streak-num">12天</span>
+        </div>
+      </div>
+      <button class="upload-btn">📹 上传今日练琴 · 完成任务 <span>+50 XP</span></button>
+    </div>
+
+    <div class="video-card">
+      <div class="card-header">
+        <div class="card-avatar" style="background:linear-gradient(135deg,#C9B8F5,#F7C5D5)">🧒</div>
+        <div>
+          <div class="card-name">小雨</div>
+          <div class="card-meta">
+            <span class="ins-tag" style="background:#C9B8F5">钢琴</span>
+            <span class="card-time">3分钟前</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-img" style="background:linear-gradient(135deg,#C9B8F5,#F7C5D5)">🎹</div>
+        <div class="thumb-overlay"></div>
+        <div class="thumb-play">▶️</div>
+        <div class="thumb-title">♪ 肖邦·夜曲</div>
+      </div>
+      <div class="card-body">
+        <div class="ai-box">
+          <div class="ai-row">
+            <span class="ai-label">🤖 AI点评</span>
+            <span class="ai-score" style="color:#FBBF24">88分</span>
+            <span class="ai-badge">🏅 情感演绎家</span>
+          </div>
+          <div class="ai-comment">"情感表达细腻，音色柔美～节奏可以再稳一点会更完美！"</div>
+        </div>
+        <div class="card-actions">
+          <button class="action-btn">❤️ 36</button>
+          <button class="action-btn">💬 8</button>
+          <span class="xp-badge">+70 XP ✨</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="card-header">
+        <div class="card-avatar" style="background:linear-gradient(135deg,#F7C5D5,#FFD9C0)">👦</div>
+        <div>
+          <div class="card-name">小强</div>
+          <div class="card-meta">
+            <span class="ins-tag" style="background:#F7C5D5">小提琴</span>
+            <span class="card-time">1小时前</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-img" style="background:linear-gradient(135deg,#F7C5D5,#FFD9C0)">🎻</div>
+        <div class="thumb-overlay"></div>
+        <div class="thumb-play">▶️</div>
+        <div class="thumb-title">♪ 梁祝</div>
+      </div>
+      <div class="card-body">
+        <div class="ai-box">
+          <div class="ai-row">
+            <span class="ai-label">🤖 AI点评</span>
+            <span class="ai-score" style="color:#4ADE80">92分</span>
+            <span class="ai-badge">🏅 满分勋章</span>
+          </div>
+          <div class="ai-comment">"演奏流畅，情感充沛！音准非常稳定，继续保持！"</div>
+        </div>
+        <div class="card-actions">
+          <button class="action-btn">❤️ 24</button>
+          <button class="action-btn">💬 5</button>
+          <span class="xp-badge">+80 XP ✨</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="card-header">
+        <div class="card-avatar" style="background:linear-gradient(135deg,#B8EFD8,#B8E0F7)">👧</div>
+        <div>
+          <div class="card-name">小美</div>
+          <div class="card-meta">
+            <span class="ins-tag" style="background:#B8EFD8">吉他</span>
+            <span class="card-time">3小时前</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-thumb">
+        <div class="thumb-img" style="background:linear-gradient(135deg,#B8EFD8,#B8E0F7)">🎸</div>
+        <div class="thumb-overlay"></div>
+        <div class="thumb-play">▶️</div>
+        <div class="thumb-title">♪ 卡农</div>
+      </div>
+      <div class="card-body">
+        <div class="ai-box">
+          <div class="ai-row">
+            <span class="ai-label">🤖 AI点评</span>
+            <span class="ai-score" style="color:#FB923C">75分</span>
+          </div>
+          <div class="ai-comment">"节奏感很棒！手指转换时稍微停顿了一下，多练练会更顺畅！"</div>
+        </div>
+        <div class="card-actions">
+          <button class="action-btn">❤️ 18</button>
+          <button class="action-btn">💬 3</button>
+          <span class="xp-badge">+55 XP ✨</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <a class="nav-item active" href="#"><span class="nav-icon">🏠</span>首页</a>
+    <a class="nav-item" href="#"><span class="nav-icon">🏆</span>排行</a>
+    <a class="nav-item" href="#"><div class="nav-upload">📹</div></a>
+    <a class="nav-item" href="#"><span class="nav-icon">👥</span>班级</a>
+    <a class="nav-item" href="#"><span class="nav-icon">👤</span>我的</a>
+  </div>
+</div>
+</body>
+</html>
